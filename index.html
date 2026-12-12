@@ -843,3 +843,587 @@
     async function postToCloud(payload) {
       if (!GAS_WEB_APP_URL) return;
       try {
+        setSyncStatus("⏳ 同步至雲端中...");
+        await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        setSyncStatus("☁️ 已同步至 Google 試算表");
+      } catch (err) {
+        setSyncStatus("⚠️ 離線暫存中（稍後可按重新同步）");
+      }
+    }
+
+    async function syncFromCloud(showAlert = false) {
+      if (!GAS_WEB_APP_URL) return;
+      try {
+        setSyncStatus("🔄 讀取雲端資料中...");
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === "ok") {
+          if (Array.isArray(data.operators) && data.operators.length) {
+            state.operators = data.operators;
+            if (!state.operators.includes(state.currentOperator)) {
+              state.currentOperator = state.operators[0];
+            }
+          }
+          if (Array.isArray(data.payers) && data.payers.length) {
+            state.payers = data.payers;
+          }
+          if (Array.isArray(data.records)) {
+            state.records = data.records;
+          }
+          if (Array.isArray(data.expenses)) {
+            state.expenses = data.expenses;
+          }
+          saveLocalCache();
+          renderAll();
+          setSyncStatus("☁️ 已同步最新雲端資料");
+          if (showAlert) alert("已更新為最新雲端資料！");
+        }
+      } catch (err) {
+        setSyncStatus("⚠️ 無法連線雲端，目前顯示本機資料");
+        if (showAlert) alert("目前無法連線到 Google 試算表，請確認網路或稍後再試。");
+      }
+    }
+
+    function switchTab(tab) {
+      const isCare = tab === "care";
+      document.getElementById("careSection").classList.toggle("hidden", !isCare);
+      document.getElementById("expenseSection").classList.toggle("hidden", isCare);
+      document.getElementById("tabCareBtn").classList.toggle("active", isCare);
+      document.getElementById("tabExpenseBtn").classList.toggle("active", !isCare);
+      if (!isCare) {
+        renderDashboard();
+        renderExpenses();
+      }
+    }
+
+    function renderOperators() {
+      const container = document.getElementById("operatorChips");
+      container.innerHTML = "";
+
+      state.operators.forEach((op) => {
+        const wrap = document.createElement("div");
+        wrap.className = "chip-wrap" + (state.currentOperator === op ? " active" : "");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = op;
+        btn.onclick = () => {
+          state.currentOperator = op;
+          saveLocalCache();
+          renderOperators();
+        };
+        wrap.appendChild(btn);
+
+        if (state.deleteOperatorMode && state.operators.length > 1) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "chip-del";
+          delBtn.title = `刪除 ${op}`;
+          delBtn.textContent = "✕";
+          delBtn.onclick = () => removeOperator(op);
+          wrap.appendChild(delBtn);
+        }
+
+        container.appendChild(wrap);
+      });
+
+      const delModeBtn = document.getElementById("toggleDeleteOpBtn");
+      delModeBtn.textContent = state.deleteOperatorMode ? "✅ 完成刪減操作人" : "✂️ 快速刪減操作人";
+    }
+
+    function toggleDeleteOperatorMode() {
+      state.deleteOperatorMode = !state.deleteOperatorMode;
+      renderOperators();
+    }
+
+    function removeOperator(op) {
+      if (state.operators.length <= 1) {
+        alert("至少需保留一位操作人。");
+        return;
+      }
+      state.operators = state.operators.filter((item) => item !== op);
+      if (state.currentOperator === op) {
+        state.currentOperator = state.operators[0];
+      }
+      saveLocalCache();
+      renderOperators();
+      postToCloud({ action: "saveConfig", key: "operators", value: state.operators });
+    }
+
+    function renderPayerSelects() {
+      const expPayerSelect = document.getElementById("expPayer");
+      const filterSelect = document.getElementById("expFilterPayer");
+      const prevExpVal = expPayerSelect.value;
+      const prevFilterVal = filterSelect.value || "ALL";
+
+      expPayerSelect.innerHTML = "";
+      state.payers.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        expPayerSelect.appendChild(opt);
+      });
+
+      if (state.payers.includes(state.currentOperator)) {
+        expPayerSelect.value = state.currentOperator;
+      } else if (state.payers.includes(prevExpVal)) {
+        expPayerSelect.value = prevExpVal;
+      }
+
+      filterSelect.innerHTML = `<option value="ALL">全部付款人 / 來源</option>`;
+      state.payers.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        filterSelect.appendChild(opt);
+      });
+      if ([...filterSelect.options].some((o) => o.value === prevFilterVal)) {
+        filterSelect.value = prevFilterVal;
+      }
+    }
+
+    function openManageModal(mode) {
+      modalMode = mode;
+      const modal = document.getElementById("manageModal");
+      const title = document.getElementById("manageModalTitle");
+      const label = document.getElementById("newItemLabel");
+      const input = document.getElementById("newItemInput");
+
+      if (mode === "operator") {
+        title.textContent = "👥 新增 / 管理操作人";
+        label.textContent = "新增操作人姓名或稱謂";
+        input.placeholder = "例如：三弟、小阿姨、夜班看護";
+      } else {
+        title.textContent = "💳 新增 / 管理付款人或出資來源";
+        label.textContent = "新增付款人或非家人出資來源";
+        input.placeholder = "例如：保險理賠、公司補助、阿姨代墊";
+      }
+
+      input.value = "";
+      renderManageList();
+      modal.classList.add("open");
+    }
+
+    function closeManageModal() {
+      document.getElementById("manageModal").classList.remove("open");
+    }
+
+    function renderManageList() {
+      const listEl = document.getElementById("manageItemList");
+      const items = modalMode === "operator" ? state.operators : state.payers;
+      listEl.innerHTML = "";
+
+      items.forEach((name) => {
+        const row = document.createElement("div");
+        row.className = "manage-row";
+
+        const span = document.createElement("span");
+        span.textContent = name;
+        row.appendChild(span);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger-soft btn-small";
+        delBtn.textContent = "刪除";
+        delBtn.onclick = () => {
+          if (items.length <= 1) {
+            alert("至少需保留一個項目。");
+            return;
+          }
+          if (modalMode === "operator") {
+            state.operators = state.operators.filter((x) => x !== name);
+            if (state.currentOperator === name) state.currentOperator = state.operators[0];
+            saveLocalCache();
+            renderOperators();
+            postToCloud({ action: "saveConfig", key: "operators", value: state.operators });
+          } else {
+            state.payers = state.payers.filter((x) => x !== name);
+            saveLocalCache();
+            renderPayerSelects();
+            renderDashboard();
+            renderExpenses();
+            postToCloud({ action: "saveConfig", key: "payers", value: state.payers });
+          }
+          renderManageList();
+        };
+
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function handleAddListItem() {
+      const input = document.getElementById("newItemInput");
+      const val = input.value.trim();
+      if (!val) {
+        alert("請先輸入名稱。");
+        return;
+      }
+
+      if (modalMode === "operator") {
+        if (!state.operators.includes(val)) {
+          state.operators.push(val);
+          state.currentOperator = val;
+          saveLocalCache();
+          renderOperators();
+          postToCloud({ action: "saveConfig", key: "operators", value: state.operators });
+        }
+      } else {
+        if (!state.payers.includes(val)) {
+          state.payers.push(val);
+          saveLocalCache();
+          renderPayerSelects();
+          document.getElementById("expPayer").value = val;
+          renderDashboard();
+          renderExpenses();
+          postToCloud({ action: "saveConfig", key: "payers", value: state.payers });
+        }
+      }
+
+      input.value = "";
+      renderManageList();
+    }
+
+    function toggleTodoInput() {
+      const checked = document.getElementById("recIsTodo").checked;
+      document.getElementById("recTodoText").classList.toggle("hidden", !checked);
+    }
+
+    function handleAddRecord(e) {
+      e.preventDefault();
+      const date = document.getElementById("recDate").value;
+      const time = document.getElementById("recTime").value;
+      const type = document.getElementById("recType").value;
+      const desc = document.getElementById("recDesc").value.trim();
+      const isTodo = document.getElementById("recIsTodo").checked;
+      const todoTextInput = document.getElementById("recTodoText").value.trim();
+
+      if (!desc) return;
+
+      const record = {
+        id: "rec_" + Date.now(),
+        date,
+        time,
+        type,
+        operator: state.currentOperator,
+        desc,
+        isTodo,
+        todoText: isTodo ? (todoTextInput || desc) : "",
+        todoDone: false
+      };
+
+      state.records.unshift(record);
+      saveLocalCache();
+      renderTodos();
+      renderRecords();
+      postToCloud({ action: "addRecord", data: record });
+
+      document.getElementById("recDesc").value = "";
+      document.getElementById("recIsTodo").checked = false;
+      document.getElementById("recTodoText").value = "";
+      document.getElementById("recTodoText").classList.add("hidden");
+    }
+
+    function toggleTodoDone(id, done) {
+      const target = state.records.find((r) => String(r.id) === String(id));
+      if (!target) return;
+      target.todoDone = done;
+      saveLocalCache();
+      renderTodos();
+      renderRecords();
+      postToCloud({ action: "toggleTodo", id, todoDone: done });
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("確定要刪除這筆病情紀錄嗎？")) return;
+      state.records = state.records.filter((r) => String(r.id) !== String(id));
+      saveLocalCache();
+      renderTodos();
+      renderRecords();
+      postToCloud({ action: "deleteRecord", id });
+    }
+
+    function renderTodos() {
+      const list = document.getElementById("pendingTodoList");
+      const pending = state.records.filter((r) => r.isTodo && !r.todoDone);
+
+      if (!pending.length) {
+        list.innerHTML = `<div class="empty-msg">目前沒有未完成的待追蹤事項</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      pending.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "todo-item";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = false;
+        cb.onchange = () => toggleTodoDone(item.id, true);
+
+        const textWrap = document.createElement("div");
+        textWrap.innerHTML = `<div><strong>${escapeHtml(item.todoText || item.desc)}</strong></div><div style="font-size:16px;color:#526071;">${escapeHtml(item.date)} ${escapeHtml(item.time)}・記錄人：${escapeHtml(item.operator)}</div>`;
+
+        div.appendChild(cb);
+        div.appendChild(textWrap);
+        list.appendChild(div);
+      });
+    }
+
+    function renderRecords() {
+      const list = document.getElementById("recordList");
+      const filterType = document.getElementById("recFilterType").value;
+      const keyword = document.getElementById("recSearch").value.trim().toLowerCase();
+
+      const filtered = state.records.filter((r) => {
+        const matchType = filterType === "ALL" || r.type === filterType;
+        const matchKw = !keyword ||
+          String(r.desc || "").toLowerCase().includes(keyword) ||
+          String(r.todoText || "").toLowerCase().includes(keyword) ||
+          String(r.operator || "").toLowerCase().includes(keyword);
+        return matchType && matchKw;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-msg">查無符合條件的病情紀錄</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach((r) => {
+        const card = document.createElement("div");
+        card.className = "record-card";
+
+        const todoBadge = r.isTodo
+          ? `<span class="badge" style="background:${r.todoDone ? "#e8f5e9" : "#fff3cd"};color:${r.todoDone ? "#1e7e34" : "#856404"};">${r.todoDone ? "✅ 待辦已完成" : "📌 待追蹤"}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="record-meta">${escapeHtml(r.date)} ${escapeHtml(r.time)}・記錄人：${escapeHtml(r.operator)}</div>
+          <div><span class="badge">${escapeHtml(r.type)}</span>${todoBadge}</div>
+          <div class="record-desc">${escapeHtml(r.desc)}</div>
+          <div class="record-footer">
+            <span>${r.isTodo ? "追蹤：" + escapeHtml(r.todoText || r.desc) : ""}</span>
+            <button type="button" class="btn btn-danger-soft btn-small" onclick="deleteRecord('${r.id}')">刪除</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function handleAddExpense(e) {
+      e.preventDefault();
+      const date = document.getElementById("expDate").value;
+      const item = document.getElementById("expItem").value.trim();
+      const category = document.getElementById("expCategory").value;
+      const amount = Number(document.getElementById("expAmount").value || 0);
+      const payer = document.getElementById("expPayer").value;
+      const method = document.getElementById("expMethod").value;
+      const note = document.getElementById("expNote").value.trim();
+
+      if (!item || amount < 0) return;
+
+      const expense = {
+        id: "exp_" + Date.now(),
+        date,
+        item,
+        category,
+        amount,
+        payer,
+        method,
+        note
+      };
+
+      state.expenses.unshift(expense);
+      saveLocalCache();
+      renderDashboard();
+      renderExpenses();
+      postToCloud({ action: "addExpense", data: expense });
+
+      document.getElementById("expItem").value = "";
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expNote").value = "";
+    }
+
+    function deleteExpense(id) {
+      if (!confirm("確定要刪除這筆花費紀錄嗎？")) return;
+      state.expenses = state.expenses.filter((x) => String(x.id) !== String(id));
+      saveLocalCache();
+      renderDashboard();
+      renderExpenses();
+      postToCloud({ action: "deleteExpense", id });
+    }
+
+    function renderDashboard() {
+      const total = state.expenses.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+      const todayStr = getTodayStr();
+      const todayTotal = state.expenses
+        .filter((x) => x.date === todayStr)
+        .reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+
+      const catTotals = {};
+      state.expenses.forEach((x) => {
+        const c = x.category || "其他";
+        catTotals[c] = (catTotals[c] || 0) + (Number(x.amount) || 0);
+      });
+
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById("kpiTotal").textContent = formatMoney(total);
+      document.getElementById("kpiToday").textContent = formatMoney(todayTotal);
+      document.getElementById("kpiTopCategory").textContent = catEntries.length ? `${catEntries[0][0]} (${formatMoney(catEntries[0][1])})` : "尚無資料";
+
+      const pieArea = document.getElementById("categoryChartArea");
+      if (!total || !catEntries.length) {
+        pieArea.innerHTML = `<div class="empty-msg">尚無花費資料可產生圓餅圖</div>`;
+      } else {
+        let cumulativePercent = 0;
+        const size = 210;
+        const r = 80;
+        const cx = 105;
+        const cy = 105;
+        const circumference = 2 * Math.PI * r;
+
+        const circles = catEntries.map(([cat, val], idx) => {
+          const pct = val / total;
+          const dashArray = `${pct * circumference} ${circumference}`;
+          const dashOffset = -cumulativePercent * circumference;
+          cumulativePercent += pct;
+          const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${color}" stroke-width="44" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        }).join("");
+
+        const legendHtml = catEntries.map(([cat, val], idx) => {
+          const pct = ((val / total) * 100).toFixed(1);
+          const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+          return `
+            <div class="legend-item">
+              <div class="legend-left">
+                <span class="color-dot" style="background:${color};"></span>
+                <span>${escapeHtml(cat)}</span>
+              </div>
+              <span>${formatMoney(val)}（${pct}%）</span>
+            </div>
+          `;
+        }).join("");
+
+        pieArea.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="花費分類圓餅圖">
+            ${circles}
+          </svg>
+          <div class="legend-list">${legendHtml}</div>
+        `;
+      }
+
+      const payerArea = document.getElementById("payerChartArea");
+      const payerTotals = {};
+      state.payers.forEach((p) => (payerTotals[p] = 0));
+      state.expenses.forEach((x) => {
+        const p = x.payer || "未指定";
+        payerTotals[p] = (payerTotals[p] || 0) + (Number(x.amount) || 0);
+      });
+
+      const payerEntries = Object.entries(payerTotals).sort((a, b) => b[1] - a[1]);
+      const maxPayerVal = Math.max(...payerEntries.map(([, v]) => v), 1);
+
+      if (!payerEntries.length) {
+        payerArea.innerHTML = `<div class="empty-msg">尚無付款人資料</div>`;
+      } else {
+        payerArea.innerHTML = payerEntries.map(([payer, val]) => {
+          const widthPct = Math.round((val / maxPayerVal) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-header">
+                <span>${escapeHtml(payer)}</span>
+                <span>${formatMoney(val)}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${val > 0 ? Math.max(widthPct, 4) : 0}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById("expenseList");
+      const filterPayer = document.getElementById("expFilterPayer").value;
+
+      const filtered = state.expenses.filter((x) => filterPayer === "ALL" || x.payer === filterPayer);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-msg">目前沒有花費明細</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach((x) => {
+        const card = document.createElement("div");
+        card.className = "record-card";
+        card.innerHTML = `
+          <div class="record-meta">${escapeHtml(x.date)}・付款人/來源：${escapeHtml(x.payer)}・${escapeHtml(x.method)}</div>
+          <div><span class="badge">${escapeHtml(x.category)}</span><strong>${escapeHtml(x.item)}</strong></div>
+          <div class="expense-amount">${formatMoney(x.amount)}</div>
+          <div class="record-footer">
+            <span>${x.note ? "備註：" + escapeHtml(x.note) : ""}</span>
+            <button type="button" class="btn btn-danger-soft btn-small" onclick="deleteExpense('${x.id}')">刪除</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function exportExpensesCSV() {
+      const headers = ["日期", "項目", "分類", "金額", "付款人/來源", "付款方式", "備註"];
+      const rows = state.expenses.map((x) => [
+        x.date, x.item, x.category, x.amount, x.payer, x.method, x.note || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `住院花費明細_${getTodayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderOperators();
+      renderPayerSelects();
+      renderTodos();
+      renderRecords();
+      renderDashboard();
+      renderExpenses();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("recDate").value = getTodayStr();
+      document.getElementById("recTime").value = getNowTimeStr();
+      document.getElementById("expDate").value = getTodayStr();
+
+      loadLocalCache();
+      renderAll();
+      syncFromCloud(false);
+    });
+  </script>
+</body>
+</html>
