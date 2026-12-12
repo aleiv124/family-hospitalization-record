@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>住院照護與花費紀錄（雲端同步版）</title>
+  <title>住院照護與花費紀錄-爸</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -531,6 +531,91 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* 電腦與平板寬螢幕自適應版面（>= 768px） */
+    @media (min-width: 768px) {
+      .app-container {
+        max-width: 1140px;
+        padding: 24px 24px 80px;
+      }
+
+      .card,
+      .todo-box {
+        padding: 22px 24px;
+      }
+
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .app-title {
+        font-size: 32px;
+      }
+
+      .toolbar-row {
+        flex-direction: row;
+      }
+
+      .toolbar-row .btn {
+        width: auto;
+        flex: 1;
+      }
+
+      .form-row-inline {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .form-row-inline .btn {
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      .kpi-stack {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .pie-wrapper {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .pie-wrapper svg {
+        flex-shrink: 0;
+      }
+
+      .legend-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      #recordList,
+      #expenseList {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      #recordList .record-card,
+      #expenseList .record-card {
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      #recordList .empty-msg,
+      #expenseList .empty-msg {
+        grid-column: 1 / -1;
+      }
     }
   </style>
 </head>
