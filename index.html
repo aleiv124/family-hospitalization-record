@@ -898,6 +898,29 @@
       return "$" + Number(num || 0).toLocaleString("zh-Hant-TW");
     }
 
+    function formatDateDisplay(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTimeDisplay(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{2}:\d{2}(:\d{2})?$/.test(str)) return str.slice(0, 5);
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
     function setSyncStatus(text) {
       document.getElementById("syncStatus").textContent = text;
     }
@@ -1253,8 +1276,10 @@
         cb.checked = false;
         cb.onchange = () => toggleTodoDone(item.id, true);
 
+        const dateStr = formatDateDisplay(item.date);
+        const timeStr = formatTimeDisplay(item.time);
         const textWrap = document.createElement("div");
-        textWrap.innerHTML = `<div><strong>${escapeHtml(item.todoText || item.desc)}</strong></div><div style="font-size:16px;color:#526071;">${escapeHtml(item.date)} ${escapeHtml(item.time)}・記錄人：${escapeHtml(item.operator)}</div>`;
+        textWrap.innerHTML = `<div><strong>${escapeHtml(item.todoText || item.desc)}</strong></div><div style="font-size:16px;color:#526071;">${escapeHtml(dateStr)} ${escapeHtml(timeStr)}・記錄人：${escapeHtml(item.operator)}</div>`;
 
         div.appendChild(cb);
         div.appendChild(textWrap);
@@ -1290,8 +1315,11 @@
           ? `<span class="badge" style="background:${r.todoDone ? "#e8f5e9" : "#fff3cd"};color:${r.todoDone ? "#1e7e34" : "#856404"};">${r.todoDone ? "✅ 待辦已完成" : "📌 待追蹤"}</span>`
           : "";
 
+        const dateStr = formatDateDisplay(r.date);
+        const timeStr = formatTimeDisplay(r.time);
+
         card.innerHTML = `
-          <div class="record-meta">${escapeHtml(r.date)} ${escapeHtml(r.time)}・記錄人：${escapeHtml(r.operator)}</div>
+          <div class="record-meta">${escapeHtml(dateStr)} ${escapeHtml(timeStr)}・記錄人：${escapeHtml(r.operator)}</div>
           <div><span class="badge">${escapeHtml(r.type)}</span>${todoBadge}</div>
           <div class="record-desc">${escapeHtml(r.desc)}</div>
           <div class="record-footer">
@@ -1350,7 +1378,7 @@
       const total = state.expenses.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
       const todayStr = getTodayStr();
       const todayTotal = state.expenses
-        .filter((x) => x.date === todayStr)
+        .filter((x) => formatDateDisplay(x.date) === todayStr)
         .reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
 
       const catTotals = {};
@@ -1452,8 +1480,9 @@
       filtered.forEach((x) => {
         const card = document.createElement("div");
         card.className = "record-card";
+        const dateStr = formatDateDisplay(x.date);
         card.innerHTML = `
-          <div class="record-meta">${escapeHtml(x.date)}・付款人/來源：${escapeHtml(x.payer)}・${escapeHtml(x.method)}</div>
+          <div class="record-meta">${escapeHtml(dateStr)}・付款人/來源：${escapeHtml(x.payer)}・${escapeHtml(x.method)}</div>
           <div><span class="badge">${escapeHtml(x.category)}</span><strong>${escapeHtml(x.item)}</strong></div>
           <div class="expense-amount">${formatMoney(x.amount)}</div>
           <div class="record-footer">
@@ -1468,7 +1497,7 @@
     function exportExpensesCSV() {
       const headers = ["日期", "項目", "分類", "金額", "付款人/來源", "付款方式", "備註"];
       const rows = state.expenses.map((x) => [
-        x.date, x.item, x.category, x.amount, x.payer, x.method, x.note || ""
+        formatDateDisplay(x.date), x.item, x.category, x.amount, x.payer, x.method, x.note || ""
       ]);
       const csvContent = "\uFEFF" + [headers, ...rows]
         .map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
