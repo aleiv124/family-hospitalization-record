@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>住院照護與花費紀錄（雲端同步版）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #526071;
+      --primary: #1d63b8;
+      --primary-dark: #154988;
+      --primary-soft: #e8f1fc;
+      --danger: #c62828;
+      --danger-soft: #fdecea;
+      --success: #1e7e34;
+      --success-soft: #e8f5e9;
+      --warning-soft: #fff8e1;
+      --border: #d5dde6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 20px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #eef2f6;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f5c2c7;
+    }
+
+    .btn-small {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 17px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .operator-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px 4px 6px;
+    }
+
+    .chip-wrap.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chip-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 10px;
+      min-height: 42px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-wrap.active .chip-btn {
+      color: #ffffff;
+    }
+
+    .chip-del {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      min-height: 58px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row-inline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 20px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 50px;
+      padding: 6px 0;
+      cursor: pointer;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    input[type="checkbox"] {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .todo-box {
+      background: var(--warning-soft);
+      border: 2px solid #f2c94c;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .todo-title {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #ead693;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 19px;
+    }
+
+    .todo-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .record-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .record-meta {
+      font-size: 17px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      margin-right: 8px;
+      margin-bottom: 6px;
+    }
+
+    .record-desc {
+      font-size: 20px;
+      margin: 8px 0 12px;
+      white-space: pre-line;
+    }
+
+    .record-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .kpi-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 18px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .chart-section-title {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .pie-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 22px;
+      background: #e9eff5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      min-width: 8px;
+    }
+
+    .expense-amount {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 6px 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      border: 2px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 10px;
+      font-size: 19px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 頂部標題與同步狀態 -->
+    <div class="card">
+      <div class="header-top">
+        <h1 class="app-title">住院照護與花費紀錄</h1>
+        <div class="sync-bar">
+          <span class="sync-status" id="syncStatus">☁️ 已連線 Google 試算表</span>
+          <button type="button" class="btn btn-secondary btn-small" onclick="syncFromCloud(true)">🔄 重新同步</button>
+        </div>
+      </div>
+
+      <!-- 目前操作人 -->
+      <span class="section-label">目前操作人（填寫紀錄時自動帶入）</span>
+      <div class="operator-list" id="operatorChips"></div>
+
+      <div class="toolbar-row">
+        <button type="button" class="btn btn-secondary btn-full" onclick="openManageModal('operator')">
+          👥 新增 / 管理操作人
+        </button>
+        <button type="button" class="btn btn-danger-soft btn-full" id="toggleDeleteOpBtn" onclick="toggleDeleteOperatorMode()">
+          ✂️ 快速刪減操作人
+        </button>
+      </div>
+    </div>
+
+    <!-- 主分頁切換 -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCareBtn" onclick="switchTab('care')">
+        🩺 病情進展
+      </button>
+      <button type="button" class="tab-btn" id="tabExpenseBtn" onclick="switchTab('expense')">
+        💰 花費與儀表板
+      </button>
+    </div>
+
+    <!-- ==================== 分頁一：病情進展 ==================== -->
+    <div id="careSection">
+      <!-- 置頂未完成追蹤事項 -->
+      <div class="todo-box">
+        <h2 class="todo-title">📌 待追蹤事項（未完成）</h2>
+        <div id="pendingTodoList"></div>
+      </div>
+
+      <!-- 新增病情紀錄 -->
+      <div class="card">
+        <h2 class="chart-section-title">➕ 新增病情 / 交接紀錄</h2>
+        <form id="recordForm" onsubmit="handleAddRecord(event)">
+          <div class="form-group">
+            <label for="recDate">日期</label>
+            <input type="date" id="recDate" required />
+          </div>
+
+          <div class="form-group">
+            <label for="recTime">時間</label>
+            <input type="time" id="recTime" required />
+          </div>
+
+          <div class="form-group">
+            <label for="recType">紀錄類型</label>
+            <select id="recType">
+              <option value="醫師查房">醫師查房</option>
+              <option value="症狀變化">症狀變化</option>
+              <option value="檢查檢驗">檢查檢驗</option>
+              <option value="用藥處置">用藥處置</option>
+              <option value="照護日常">照護日常</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recDesc">病情描述 / 交接重點</label>
+            <textarea id="recDesc" placeholder="例如：體溫 37.2°C，精神不錯，醫師說明明早抽血前需空腹..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-line">
+              <input type="checkbox" id="recIsTodo" onchange="toggleTodoInput()" />
+              <span>同時列為「待追蹤事項」</span>
+            </label>
+            <input type="text" id="recTodoText" class="hidden" placeholder="請輸入待追蹤事項內容（未填則帶入病情描述）" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">儲存病情紀錄</button>
+        </form>
+      </div>
+
+      <!-- 搜尋與篩選 -->
+      <div class="card">
+        <h2 class="chart-section-title">🔍 查詢病情紀錄</h2>
+        <div class="form-group">
+          <label for="recFilterType">依類型篩選</label>
+          <select id="recFilterType" onchange="renderRecords()">
+            <option value="ALL">全部類型</option>
+            <option value="醫師查房">醫師查房</option>
+            <option value="症狀變化">症狀變化</option>
+            <option value="檢查檢驗">檢查檢驗</option>
+            <option value="用藥處置">用藥處置</option>
+            <option value="照護日常">照護日常</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="recSearch">關鍵字搜尋</label>
+          <input type="text" id="recSearch" oninput="renderRecords()" placeholder="輸入關鍵字（如：發燒、抽血、護理師）" />
+        </div>
+
+        <div id="recordList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁二：花費與儀表板 ==================== -->
+    <div id="expenseSection" class="hidden">
+      <!-- 指標卡片 -->
+      <div class="kpi-stack">
+        <div class="kpi-card">
+          <div class="kpi-label">累計總花費</div>
+          <div class="kpi-value" id="kpiTotal">$0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">今日新增花費</div>
+          <div class="kpi-value" id="kpiToday">$0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">最高支出類別</div>
+          <div class="kpi-value" id="kpiTopCategory">尚無資料</div>
+        </div>
+      </div>
+
+      <!-- 花費分類圓餅圖 -->
+      <div class="card">
+        <h2 class="chart-section-title">🥧 花費項目分類佔比</h2>
+        <div class="pie-wrapper" id="categoryChartArea"></div>
+      </div>
+
+      <!-- 各付款人墊付長條圖 -->
+      <div class="card">
+        <h2 class="chart-section-title">📊 各付款人 / 來源墊付金額對照</h2>
+        <div id="payerChartArea"></div>
+      </div>
+
+      <!-- 新增花費紀錄 -->
+      <div class="card">
+        <h2 class="chart-section-title">➕ 新增花費紀錄</h2>
+        <form id="expenseForm" onsubmit="handleAddExpense(event)">
+          <div class="form-group">
+            <label for="expDate">花費日期</label>
+            <input type="date" id="expDate" required />
+          </div>
+
+          <div class="form-group">
+            <label for="expItem">花費項目</label>
+            <input type="text" id="expItem" placeholder="例如：雙人病房差額、自費止痛藥、看護費" required />
+          </div>
+
+          <div class="form-group">
+            <label for="expCategory">花費分類</label>
+            <select id="expCategory">
+              <option value="醫療費用">醫療費用</option>
+              <option value="病房差額">病房差額</option>
+              <option value="自費醫材藥品">自費醫材藥品</option>
+              <option value="看護費">看護費</option>
+              <option value="餐飲日用品">餐飲日用品</option>
+              <option value="交通其他">交通其他</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="expAmount">金額（元）</label>
+            <input type="number" id="expAmount" min="0" step="1" placeholder="請輸入金額" required />
+          </div>
+
+          <div class="form-group">
+            <label for="expPayer">付款人 / 出資來源</label>
+            <select id="expPayer"></select>
+            <div style="margin-top: 8px;">
+              <button type="button" class="btn btn-secondary btn-small btn-full" onclick="openManageModal('payer')">
+                💳 新增 / 管理付款人或出資來源
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expMethod">付款方式</label>
+            <select id="expMethod">
+              <option value="現金">現金</option>
+              <option value="信用卡">信用卡</option>
+              <option value="轉帳">轉帳</option>
+              <option value="行動支付">行動支付</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="expNote">備註 / 收據編號（選填）</label>
+            <input type="text" id="expNote" placeholder="例如：收據末四碼 1024、醫院批價櫃檯" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">儲存花費紀錄</button>
+        </form>
+      </div>
+
+      <!-- 花費明細與匯出 -->
+      <div class="card">
+        <h2 class="chart-section-title">🧾 花費明細列表</h2>
+        <div class="form-group">
+          <label for="expFilterPayer">依付款人 / 來源篩選</label>
+          <select id="expFilterPayer" onchange="renderExpenses()"></select>
+        </div>
+
+        <div class="form-group">
+          <button type="button" class="btn btn-secondary btn-full" onclick="exportExpensesCSV()">
+            📥 匯出花費明細 CSV
+          </button>
+        </div>
+
+        <div id="expenseList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理操作人 / 付款人視窗 -->
+  <div class="modal-backdrop" id="manageModal">
+    <div class="modal-panel">
+      <h2 class="modal-title" id="manageModalTitle">管理名單</h2>
+
+      <div class="form-group">
+        <label for="newItemInput" id="newItemLabel">新增名稱</label>
+        <div class="form-row-inline">
+          <input type="text" id="newItemInput" placeholder="輸入名稱後按新增" />
+          <button type="button" class="btn btn-primary btn-full" onclick="handleAddListItem()">＋ 新增到清單</button>
+        </div>
+      </div>
+
+      <div id="manageItemList"></div>
+
+      <button type="button" class="btn btn-secondary btn-full" style="margin-top: 12px;" onclick="closeManageModal()">
+        關閉視窗
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzc53xW4vsBBaomTF_nu4KckdYhDNt5brcHO8kMA78iaFZKeUNT-vVQh1pYMCHfMYPv8Q/exec";
+    const LOCAL_CACHE_KEY = "hospital_tracker_cache_v1";
+
+    const DEFAULT_OPERATORS = ["大姊", "二哥", "媽媽", "我", "日班看護"];
+    const DEFAULT_PAYERS = ["大姊", "二哥", "媽媽", "我", "家庭公積金", "保險預付"];
+    const CATEGORY_COLORS = ["#1d63b8", "#2e7d32", "#ef6c00", "#7b1fa2", "#00838f", "#c62828"];
+
+    let state = {
+      currentOperator: "我",
+      deleteOperatorMode: false,
+      operators: [...DEFAULT_OPERATORS],
+      payers: [...DEFAULT_PAYERS],
+      records: [],
+      expenses: []
+    };
+
+    let modalMode = "operator";
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNowTimeStr() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatMoney(num) {
+      return "$" + Number(num || 0).toLocaleString("zh-Hant-TW");
+    }
+
+    function setSyncStatus(text) {
+      document.getElementById("syncStatus").textContent = text;
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            operators: Array.isArray(parsed.operators) && parsed.operators.length ? parsed.operators : [...DEFAULT_OPERATORS],
+            payers: Array.isArray(parsed.payers) && parsed.payers.length ? parsed.payers : [...DEFAULT_PAYERS],
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          };
+        }
+      } catch (e) {}
+    }
+
+    async function postToCloud(payload) {
+      if (!GAS_WEB_APP_URL) return;
+      try {
