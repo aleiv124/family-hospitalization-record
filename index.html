@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>住院照護與花費紀錄-爸</title>
+  <meta name="theme-color" content="#1d63b8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="住院紀錄" />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -17,7 +20,10 @@
       --danger-soft: #fdecea;
       --success: #1e7e34;
       --success-soft: #e8f5e9;
+      --warning: #b7791f;
       --warning-soft: #fff8e1;
+      --teal: #00796b;
+      --teal-soft: #e0f2f1;
       --border: #d5dde6;
       --radius: 16px;
     }
@@ -33,7 +39,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1.55;
       overflow-x: hidden;
       word-wrap: break-word;
@@ -65,7 +71,7 @@
 
     .app-title {
       margin: 0;
-      font-size: 28px;
+      font-size: 26px;
       line-height: 1.25;
       font-weight: 800;
       color: var(--text);
@@ -76,7 +82,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      font-size: 17px;
+      font-size: 16px;
       color: var(--muted);
     }
 
@@ -89,7 +95,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .btn {
@@ -97,11 +103,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 52px;
-      padding: 10px 16px;
+      min-height: 48px;
+      padding: 8px 14px;
       border-radius: 12px;
       border: 2px solid transparent;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -134,9 +140,9 @@
     }
 
     .btn-small {
-      min-height: 44px;
+      min-height: 40px;
       padding: 6px 12px;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .btn-full {
@@ -145,7 +151,7 @@
 
     .section-label {
       display: block;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       margin-bottom: 8px;
       color: var(--text);
@@ -154,18 +160,18 @@
     .operator-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
     .chip-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       background: #f1f5f9;
       border: 2px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px 4px 6px;
+      padding: 3px 8px 3px 4px;
     }
 
     .chip-wrap.active {
@@ -177,10 +183,10 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
-      padding: 6px 10px;
-      min-height: 42px;
+      padding: 4px 10px;
+      min-height: 38px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -193,10 +199,10 @@
       background: var(--danger);
       color: #ffffff;
       border: none;
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -212,30 +218,45 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 16px;
     }
 
     .tab-btn {
-      min-height: 58px;
+      min-height: 54px;
       border-radius: 14px;
       border: 2px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      font-size: 21px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      padding: 6px;
     }
 
     .tab-btn.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #ffffff;
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
     }
 
     .form-group {
@@ -248,9 +269,16 @@
       gap: 10px;
     }
 
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
     label {
       display: block;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       margin-bottom: 6px;
     }
@@ -262,51 +290,160 @@
     select,
     textarea {
       width: 100%;
-      min-height: 54px;
-      padding: 10px 14px;
+      min-height: 50px;
+      padding: 8px 12px;
       border: 2px solid var(--border);
       border-radius: 12px;
-      font-size: 20px;
+      font-size: 18px;
       font-family: inherit;
       color: var(--text);
       background: #ffffff;
     }
 
     textarea {
-      min-height: 110px;
+      min-height: 100px;
       resize: vertical;
     }
 
     .checkbox-line {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 50px;
-      padding: 6px 0;
+      gap: 10px;
+      min-height: 46px;
+      padding: 4px 0;
       cursor: pointer;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
     }
 
     input[type="checkbox"] {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
       cursor: pointer;
     }
 
-    .todo-box {
-      background: var(--warning-soft);
-      border: 2px solid #f2c94c;
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
+    /* 自訂顏色標記月曆 */
+    .calendar-box {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
     }
 
-    .todo-title {
-      margin: 0 0 12px;
-      font-size: 22px;
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
       font-weight: 800;
+      font-size: 19px;
+    }
+
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      position: relative;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-day.has-record {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .cal-day.has-todo-dot::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e09f00;
+    }
+
+    .cal-day.has-todo-pending {
+      background: var(--warning-soft);
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .cal-day.has-todo-done-only {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #166534;
+    }
+
+    .cal-day.has-expense {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: #004d40;
+    }
+
+    .cal-day.selected {
+      background: var(--primary) !important;
+      border-color: var(--primary-dark) !important;
+      color: #ffffff !important;
+    }
+
+    .active-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 10px;
     }
 
     .todo-item {
@@ -314,15 +451,21 @@
       align-items: flex-start;
       gap: 12px;
       background: #ffffff;
-      border: 1px solid #ead693;
+      border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 10px;
-      font-size: 19px;
+      font-size: 18px;
     }
 
-    .todo-item:last-child {
-      margin-bottom: 0;
+    .todo-item.pending {
+      background: var(--warning-soft);
+      border-color: #f2c94c;
+    }
+
+    .todo-item.done {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
     }
 
     .record-card {
@@ -334,7 +477,7 @@
     }
 
     .record-meta {
-      font-size: 17px;
+      font-size: 16px;
       color: var(--muted);
       font-weight: 700;
       margin-bottom: 6px;
@@ -346,14 +489,14 @@
       color: var(--primary-dark);
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       margin-right: 8px;
       margin-bottom: 6px;
     }
 
     .record-desc {
-      font-size: 20px;
+      font-size: 19px;
       margin: 8px 0 12px;
       white-space: pre-line;
     }
@@ -364,7 +507,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 17px;
+      font-size: 16px;
       color: var(--muted);
     }
 
@@ -383,13 +526,13 @@
     }
 
     .kpi-label {
-      font-size: 18px;
+      font-size: 17px;
       color: var(--muted);
       font-weight: 700;
     }
 
     .kpi-value {
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 900;
       color: var(--primary-dark);
       line-height: 1.2;
@@ -398,7 +541,7 @@
 
     .chart-section-title {
       margin: 0 0 12px;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
     }
 
@@ -425,7 +568,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
     }
 
@@ -436,8 +579,8 @@
     }
 
     .color-dot {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -450,14 +593,14 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
     .bar-track {
       width: 100%;
-      height: 22px;
+      height: 20px;
       background: #e9eff5;
       border-radius: 999px;
       overflow: hidden;
@@ -471,7 +614,7 @@
     }
 
     .expense-amount {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       color: var(--primary-dark);
       margin: 6px 0;
@@ -505,7 +648,7 @@
 
     .modal-title {
       margin: 0 0 14px;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
     }
 
@@ -518,7 +661,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       margin-bottom: 10px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
     }
 
@@ -526,22 +669,20 @@
       text-align: center;
       color: var(--muted);
       padding: 20px 10px;
-      font-size: 19px;
+      font-size: 18px;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* 電腦與平板寬螢幕自適應版面（>= 768px） */
     @media (min-width: 768px) {
       .app-container {
         max-width: 1140px;
         padding: 24px 24px 80px;
       }
 
-      .card,
-      .todo-box {
+      .card {
         padding: 22px 24px;
       }
 
@@ -552,7 +693,7 @@
       }
 
       .app-title {
-        font-size: 32px;
+        font-size: 30px;
       }
 
       .toolbar-row {
@@ -572,6 +713,10 @@
       .form-row-inline .btn {
         width: auto;
         flex-shrink: 0;
+      }
+
+      .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
 
       .kpi-stack {
@@ -598,22 +743,30 @@
       }
 
       #recordList,
-      #expenseList {
+      #expenseList,
+      #todoList {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 14px;
       }
 
       #recordList .record-card,
-      #expenseList .record-card {
+      #expenseList .record-card,
+      #todoList .todo-item {
         margin-bottom: 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
 
+      #todoList .todo-item {
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+
       #recordList .empty-msg,
-      #expenseList .empty-msg {
+      #expenseList .empty-msg,
+      #todoList .empty-msg {
         grid-column: 1 / -1;
       }
     }
@@ -631,7 +784,6 @@
         </div>
       </div>
 
-      <!-- 目前操作人 -->
       <span class="section-label">目前操作人（填寫紀錄時自動帶入）</span>
       <div class="operator-list" id="operatorChips"></div>
 
@@ -645,36 +797,34 @@
       </div>
     </div>
 
-    <!-- 主分頁切換 -->
+    <!-- 主分頁切換（三頁） -->
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabCareBtn" onclick="switchTab('care')">
         🩺 病情進展
       </button>
+      <button type="button" class="tab-btn" id="tabTodoBtn" onclick="switchTab('todo')">
+        📌 待辦事項 <span class="tab-badge" id="todoBadgeCount">0</span>
+      </button>
       <button type="button" class="tab-btn" id="tabExpenseBtn" onclick="switchTab('expense')">
-        💰 花費與儀表板
+        💰 花費儀表板
       </button>
     </div>
 
     <!-- ==================== 分頁一：病情進展 ==================== -->
     <div id="careSection">
-      <!-- 置頂未完成追蹤事項 -->
-      <div class="todo-box">
-        <h2 class="todo-title">📌 待追蹤事項（未完成）</h2>
-        <div id="pendingTodoList"></div>
-      </div>
-
       <!-- 新增病情紀錄 -->
       <div class="card">
         <h2 class="chart-section-title">➕ 新增病情 / 交接紀錄</h2>
         <form id="recordForm" onsubmit="handleAddRecord(event)">
-          <div class="form-group">
-            <label for="recDate">日期</label>
-            <input type="date" id="recDate" required />
-          </div>
-
-          <div class="form-group">
-            <label for="recTime">時間</label>
-            <input type="time" id="recTime" required />
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="recDate">日期</label>
+              <input type="date" id="recDate" required />
+            </div>
+            <div class="form-group">
+              <label for="recTime">時間</label>
+              <input type="time" id="recTime" required />
+            </div>
           </div>
 
           <div class="form-group">
@@ -696,42 +846,126 @@
           <div class="form-group">
             <label class="checkbox-line">
               <input type="checkbox" id="recIsTodo" onchange="toggleTodoInput()" />
-              <span>同時列為「待追蹤事項」</span>
+              <span>同時列為「待辦事項」</span>
             </label>
-            <input type="text" id="recTodoText" class="hidden" placeholder="請輸入待追蹤事項內容（未填則帶入病情描述）" />
+            <input type="text" id="recTodoText" class="hidden" placeholder="請輸入待辦事項內容（未填則帶入病情描述）" />
           </div>
 
           <button type="submit" class="btn btn-primary btn-full">儲存病情紀錄</button>
         </form>
       </div>
 
-      <!-- 搜尋與篩選 -->
+      <!-- 查詢與篩選 -->
       <div class="card">
-        <h2 class="chart-section-title">🔍 查詢病情紀錄</h2>
-        <div class="form-group">
-          <label for="recFilterType">依類型篩選</label>
-          <select id="recFilterType" onchange="renderRecords()">
-            <option value="ALL">全部類型</option>
-            <option value="醫師查房">醫師查房</option>
-            <option value="症狀變化">症狀變化</option>
-            <option value="檢查檢驗">檢查檢驗</option>
-            <option value="用藥處置">用藥處置</option>
-            <option value="照護日常">照護日常</option>
-          </select>
+        <h2 class="chart-section-title">🔍 查詢與篩選病情紀錄</h2>
+
+        <div class="calendar-box">
+          <div class="calendar-header">
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('care', -1)">◀ 上月</button>
+            <span id="careCalLabel"></span>
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('care', 1)">下月 ▶</button>
+          </div>
+          <div class="calendar-legend">
+            <span class="cal-legend-item"><span class="cal-swatch" style="background:var(--primary-soft);border-color:var(--primary);"></span>有病情紀錄</span>
+            <span class="cal-legend-item"><span class="cal-swatch" style="background:#e09f00;border-radius:50%;"></span>含未完成待辦</span>
+          </div>
+          <div class="calendar-grid" id="careCalGrid"></div>
+          <div id="careSelectedDateWrap"></div>
         </div>
 
-        <div class="form-group">
-          <label for="recSearch">關鍵字搜尋</label>
-          <input type="text" id="recSearch" oninput="renderRecords()" placeholder="輸入關鍵字（如：發燒、抽血、護理師）" />
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="recFilterStart">起始日期</label>
+            <input type="date" id="recFilterStart" onchange="onRangeInput('care')" />
+          </div>
+          <div class="form-group">
+            <label for="recFilterEnd">結束日期</label>
+            <input type="date" id="recFilterEnd" onchange="onRangeInput('care')" />
+          </div>
+          <div class="form-group">
+            <label for="recFilterType">紀錄類型</label>
+            <select id="recFilterType" onchange="renderRecords()">
+              <option value="ALL">全部類型</option>
+              <option value="醫師查房">醫師查房</option>
+              <option value="症狀變化">症狀變化</option>
+              <option value="檢查檢驗">檢查檢驗</option>
+              <option value="用藥處置">用藥處置</option>
+              <option value="照護日常">照護日常</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="recSort">時間排序</label>
+            <select id="recSort" onchange="renderRecords()">
+              <option value="desc">最新優先（由新到舊）</option>
+              <option value="asc">最舊優先（由舊到新）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-inline" style="margin-bottom: 14px;">
+          <input type="text" id="recSearch" oninput="renderRecords()" placeholder="關鍵字搜尋（如：發燒、抽血、護理師）" />
+          <button type="button" class="btn btn-secondary btn-small" onclick="resetCareFilters()">清除篩選</button>
         </div>
 
         <div id="recordList"></div>
       </div>
     </div>
 
-    <!-- ==================== 分頁二：花費與儀表板 ==================== -->
+    <!-- ==================== 分頁二：待辦事項獨立頁面 ==================== -->
+    <div id="todoSection" class="hidden">
+      <div class="card">
+        <h2 class="chart-section-title">📌 待辦與追蹤事項</h2>
+
+        <div class="calendar-box">
+          <div class="calendar-header">
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('todo', -1)">◀ 上月</button>
+            <span id="todoCalLabel"></span>
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('todo', 1)">下月 ▶</button>
+          </div>
+          <div class="calendar-legend">
+            <span class="cal-legend-item"><span class="cal-swatch" style="background:var(--warning-soft);border-color:#d97706;"></span>有未完成待辦</span>
+            <span class="cal-legend-item"><span class="cal-swatch" style="background:var(--success-soft);border-color:var(--success);"></span>僅有已完成待辦</span>
+          </div>
+          <div class="calendar-grid" id="todoCalGrid"></div>
+          <div id="todoSelectedDateWrap"></div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="todoFilterStart">起始日期</label>
+            <input type="date" id="todoFilterStart" onchange="onRangeInput('todo')" />
+          </div>
+          <div class="form-group">
+            <label for="todoFilterEnd">結束日期</label>
+            <input type="date" id="todoFilterEnd" onchange="onRangeInput('todo')" />
+          </div>
+          <div class="form-group">
+            <label for="todoFilterStatus">完成狀態</label>
+            <select id="todoFilterStatus" onchange="renderTodos()">
+              <option value="ALL">全部狀態</option>
+              <option value="PENDING">僅未完成</option>
+              <option value="DONE">僅已完成</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="todoSort">時間排序</label>
+            <select id="todoSort" onchange="renderTodos()">
+              <option value="desc">最新優先（由新到舊）</option>
+              <option value="asc">最舊優先（由舊到新）</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary btn-small" onclick="resetTodoFilters()">清除篩選</button>
+        </div>
+
+        <div id="todoList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁三：花費與儀表板 ==================== -->
     <div id="expenseSection" class="hidden">
-      <!-- 指標卡片 -->
       <div class="kpi-stack">
         <div class="kpi-card">
           <div class="kpi-label">累計總花費</div>
@@ -747,68 +981,65 @@
         </div>
       </div>
 
-      <!-- 花費分類圓餅圖 -->
       <div class="card">
         <h2 class="chart-section-title">🥧 花費項目分類佔比</h2>
         <div class="pie-wrapper" id="categoryChartArea"></div>
       </div>
 
-      <!-- 各付款人墊付長條圖 -->
       <div class="card">
         <h2 class="chart-section-title">📊 各付款人 / 來源墊付金額對照</h2>
         <div id="payerChartArea"></div>
       </div>
 
-      <!-- 新增花費紀錄 -->
       <div class="card">
         <h2 class="chart-section-title">➕ 新增花費紀錄</h2>
         <form id="expenseForm" onsubmit="handleAddExpense(event)">
-          <div class="form-group">
-            <label for="expDate">花費日期</label>
-            <input type="date" id="expDate" required />
-          </div>
-
-          <div class="form-group">
-            <label for="expItem">花費項目</label>
-            <input type="text" id="expItem" placeholder="例如：雙人病房差額、自費止痛藥、看護費" required />
-          </div>
-
-          <div class="form-group">
-            <label for="expCategory">花費分類</label>
-            <select id="expCategory">
-              <option value="醫療費用">醫療費用</option>
-              <option value="病房差額">病房差額</option>
-              <option value="自費醫材藥品">自費醫材藥品</option>
-              <option value="看護費">看護費</option>
-              <option value="餐飲日用品">餐飲日用品</option>
-              <option value="交通其他">交通其他</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="expAmount">金額（元）</label>
-            <input type="number" id="expAmount" min="0" step="1" placeholder="請輸入金額" required />
-          </div>
-
-          <div class="form-group">
-            <label for="expPayer">付款人 / 出資來源</label>
-            <select id="expPayer"></select>
-            <div style="margin-top: 8px;">
-              <button type="button" class="btn btn-secondary btn-small btn-full" onclick="openManageModal('payer')">
-                💳 新增 / 管理付款人或出資來源
-              </button>
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="expDate">花費日期</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div class="form-group">
+              <label for="expItem">花費項目</label>
+              <input type="text" id="expItem" placeholder="例如：雙人病房差額、自費止痛藥、看護費" required />
+            </div>
+            <div class="form-group">
+              <label for="expCategory">花費分類</label>
+              <select id="expCategory">
+                <option value="醫療費用">醫療費用</option>
+                <option value="病房差額">病房差額</option>
+                <option value="自費醫材藥品">自費醫材藥品</option>
+                <option value="看護費">看護費</option>
+                <option value="餐飲日用品">餐飲日用品</option>
+                <option value="交通其他">交通其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="expAmount">金額（元）</label>
+              <input type="number" id="expAmount" min="0" step="1" placeholder="請輸入金額" required />
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="expMethod">付款方式</label>
-            <select id="expMethod">
-              <option value="現金">現金</option>
-              <option value="信用卡">信用卡</option>
-              <option value="轉帳">轉帳</option>
-              <option value="行動支付">行動支付</option>
-              <option value="其他">其他</option>
-            </select>
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="expPayer">付款人 / 出資來源</label>
+              <select id="expPayer"></select>
+              <div style="margin-top: 8px;">
+                <button type="button" class="btn btn-secondary btn-small btn-full" onclick="openManageModal('payer')">
+                  💳 新增 / 管理付款人或出資來源
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="expMethod">付款方式</label>
+              <select id="expMethod">
+                <option value="現金">現金</option>
+                <option value="信用卡">信用卡</option>
+                <option value="轉帳">轉帳</option>
+                <option value="行動支付">行動支付</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group">
@@ -820,18 +1051,49 @@
         </form>
       </div>
 
-      <!-- 花費明細與匯出 -->
       <div class="card">
-        <h2 class="chart-section-title">🧾 花費明細列表</h2>
-        <div class="form-group">
-          <label for="expFilterPayer">依付款人 / 來源篩選</label>
-          <select id="expFilterPayer" onchange="renderExpenses()"></select>
+        <h2 class="chart-section-title">🧾 花費明細與篩選</h2>
+
+        <div class="calendar-box">
+          <div class="calendar-header">
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('expense', -1)">◀ 上月</button>
+            <span id="expCalLabel"></span>
+            <button type="button" class="btn btn-secondary btn-small" onclick="shiftCal('expense', 1)">下月 ▶</button>
+          </div>
+          <div class="calendar-legend">
+            <span class="cal-legend-item"><span class="cal-swatch" style="background:var(--teal-soft);border-color:var(--teal);"></span>有花費紀錄</span>
+          </div>
+          <div class="calendar-grid" id="expCalGrid"></div>
+          <div id="expSelectedDateWrap"></div>
         </div>
 
-        <div class="form-group">
-          <button type="button" class="btn btn-secondary btn-full" onclick="exportExpensesCSV()">
-            📥 匯出花費明細 CSV
-          </button>
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="expFilterStart">起始日期</label>
+            <input type="date" id="expFilterStart" onchange="onRangeInput('expense')" />
+          </div>
+          <div class="form-group">
+            <label for="expFilterEnd">結束日期</label>
+            <input type="date" id="expFilterEnd" onchange="onRangeInput('expense')" />
+          </div>
+          <div class="form-group">
+            <label for="expFilterPayer">付款人 / 來源</label>
+            <select id="expFilterPayer" onchange="renderExpenses()"></select>
+          </div>
+          <div class="form-group">
+            <label for="expSort">排序方式</label>
+            <select id="expSort" onchange="renderExpenses()">
+              <option value="date_desc">日期最新優先</option>
+              <option value="date_asc">日期最舊優先</option>
+              <option value="amount_desc">金額由高到低</option>
+              <option value="amount_asc">金額由低到高</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-inline" style="margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary btn-small" onclick="resetExpenseFilters()">清除篩選</button>
+          <button type="button" class="btn btn-secondary btn-small" onclick="exportExpensesCSV()">📥 匯出花費明細 CSV</button>
         </div>
 
         <div id="expenseList"></div>
@@ -877,21 +1139,23 @@
       expenses: []
     };
 
+    const nowDate = new Date();
+    const calState = {
+      care: { cursor: new Date(nowDate.getFullYear(), nowDate.getMonth(), 1), selectedDate: "" },
+      todo: { cursor: new Date(nowDate.getFullYear(), nowDate.getMonth(), 1), selectedDate: "" },
+      expense: { cursor: new Date(nowDate.getFullYear(), nowDate.getMonth(), 1), selectedDate: "" }
+    };
+
     let modalMode = "operator";
 
     function getTodayStr() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function getNowTimeStr() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      return `${hh}:${mm}`;
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
 
     function formatMoney(num) {
@@ -904,10 +1168,7 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
       const d = new Date(str);
       if (isNaN(d.getTime())) return str;
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function formatTimeDisplay(val) {
@@ -916,9 +1177,14 @@
       if (/^\d{2}:\d{2}(:\d{2})?$/.test(str)) return str.slice(0, 5);
       const d = new Date(str);
       if (isNaN(d.getTime())) return str;
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${hh}:${mm}`;
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function toBool(val) {
+      if (typeof val === "boolean") return val;
+      if (typeof val === "number") return val === 1;
+      const s = String(val ?? "").trim().toLowerCase();
+      return s === "true" || s === "1" || s === "yes" || s === "y" || s === "是";
     }
 
     function setSyncStatus(text) {
@@ -936,12 +1202,15 @@
         const raw = localStorage.getItem(LOCAL_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const records = Array.isArray(parsed.records)
+            ? parsed.records.map((r) => ({ ...r, isTodo: toBool(r.isTodo), todoDone: toBool(r.todoDone) }))
+            : [];
           state = {
             ...state,
             ...parsed,
             operators: Array.isArray(parsed.operators) && parsed.operators.length ? parsed.operators : [...DEFAULT_OPERATORS],
             payers: Array.isArray(parsed.payers) && parsed.payers.length ? parsed.payers : [...DEFAULT_PAYERS],
-            records: Array.isArray(parsed.records) ? parsed.records : [],
+            records,
             expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
           };
         }
@@ -981,7 +1250,11 @@
             state.payers = data.payers;
           }
           if (Array.isArray(data.records)) {
-            state.records = data.records;
+            state.records = data.records.map((r) => ({
+              ...r,
+              isTodo: toBool(r.isTodo),
+              todoDone: toBool(r.todoDone)
+            }));
           }
           if (Array.isArray(data.expenses)) {
             state.expenses = data.expenses;
@@ -998,15 +1271,166 @@
     }
 
     function switchTab(tab) {
-      const isCare = tab === "care";
-      document.getElementById("careSection").classList.toggle("hidden", !isCare);
-      document.getElementById("expenseSection").classList.toggle("hidden", isCare);
-      document.getElementById("tabCareBtn").classList.toggle("active", isCare);
-      document.getElementById("tabExpenseBtn").classList.toggle("active", !isCare);
-      if (!isCare) {
+      document.getElementById("careSection").classList.toggle("hidden", tab !== "care");
+      document.getElementById("todoSection").classList.toggle("hidden", tab !== "todo");
+      document.getElementById("expenseSection").classList.toggle("hidden", tab !== "expense");
+      document.getElementById("tabCareBtn").classList.toggle("active", tab === "care");
+      document.getElementById("tabTodoBtn").classList.toggle("active", tab === "todo");
+      document.getElementById("tabExpenseBtn").classList.toggle("active", tab === "expense");
+
+      if (tab === "care") {
+        renderCalendar("care");
+        renderRecords();
+      } else if (tab === "todo") {
+        renderCalendar("todo");
+        renderTodos();
+      } else if (tab === "expense") {
         renderDashboard();
+        renderCalendar("expense");
         renderExpenses();
       }
+    }
+
+    function shiftCal(section, delta) {
+      const c = calState[section].cursor;
+      calState[section].cursor = new Date(c.getFullYear(), c.getMonth() + delta, 1);
+      renderCalendar(section);
+    }
+
+    function onRangeInput(section) {
+      calState[section].selectedDate = "";
+      renderCalendar(section);
+      if (section === "care") renderRecords();
+      if (section === "todo") renderTodos();
+      if (section === "expense") renderExpenses();
+    }
+
+    function clearSelectedDate(section) {
+      calState[section].selectedDate = "";
+      renderCalendar(section);
+      if (section === "care") renderRecords();
+      if (section === "todo") renderTodos();
+      if (section === "expense") renderExpenses();
+    }
+
+    function renderCalendar(section) {
+      const map = {
+        care: { labelId: "careCalLabel", gridId: "careCalGrid", wrapId: "careSelectedDateWrap" },
+        todo: { labelId: "todoCalLabel", gridId: "todoCalGrid", wrapId: "todoSelectedDateWrap" },
+        expense: { labelId: "expCalLabel", gridId: "expCalGrid", wrapId: "expSelectedDateWrap" }
+      };
+      const cfg = map[section];
+      const grid = document.getElementById(cfg.gridId);
+      const label = document.getElementById(cfg.labelId);
+      const wrap = document.getElementById(cfg.wrapId);
+      if (!grid || !label) return;
+
+      const cursor = calState[section].cursor;
+      const year = cursor.getFullYear();
+      const month = cursor.getMonth();
+      label.textContent = `${year} 年 ${month + 1} 月`;
+
+      const recordDates = new Set();
+      const pendingTodoDates = new Set();
+      const allTodoDates = new Set();
+      const expenseDates = new Set();
+
+      if (section === "care" || section === "todo") {
+        state.records.forEach((r) => {
+          const d = formatDateDisplay(r.date);
+          if (!d) return;
+          recordDates.add(d);
+          if (toBool(r.isTodo)) {
+            allTodoDates.add(d);
+            if (!toBool(r.todoDone)) pendingTodoDates.add(d);
+          }
+        });
+      } else {
+        state.expenses.forEach((x) => {
+          const d = formatDateDisplay(x.date);
+          if (d) expenseDates.add(d);
+        });
+      }
+
+      const dows = ["日", "一", "二", "三", "四", "五", "六"];
+      grid.innerHTML = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstWeekday; i++) {
+        grid.innerHTML += `<div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const classes = ["cal-day"];
+
+        if (section === "care") {
+          if (recordDates.has(dateStr)) classes.push("has-record");
+          if (pendingTodoDates.has(dateStr)) classes.push("has-todo-dot");
+        } else if (section === "todo") {
+          if (pendingTodoDates.has(dateStr)) {
+            classes.push("has-todo-pending");
+          } else if (allTodoDates.has(dateStr)) {
+            classes.push("has-todo-done-only");
+          }
+        } else if (section === "expense") {
+          if (expenseDates.has(dateStr)) classes.push("has-expense");
+        }
+
+        if (calState[section].selectedDate === dateStr) classes.push("selected");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = classes.join(" ");
+        btn.textContent = day;
+        btn.onclick = () => {
+          calState[section].selectedDate = calState[section].selectedDate === dateStr ? "" : dateStr;
+          renderCalendar(section);
+          if (section === "care") renderRecords();
+          if (section === "todo") renderTodos();
+          if (section === "expense") renderExpenses();
+        };
+        grid.appendChild(btn);
+      }
+
+      if (calState[section].selectedDate) {
+        wrap.innerHTML = `<div class="active-date-pill">📅 目前篩選：${calState[section].selectedDate} <button type="button" style="border:none;background:transparent;cursor:pointer;font-weight:800;color:var(--primary-dark);" onclick="clearSelectedDate('${section}')">✕</button></div>`;
+      } else {
+        wrap.innerHTML = "";
+      }
+    }
+
+    function resetCareFilters() {
+      calState.care.selectedDate = "";
+      document.getElementById("recFilterStart").value = "";
+      document.getElementById("recFilterEnd").value = "";
+      document.getElementById("recFilterType").value = "ALL";
+      document.getElementById("recSort").value = "desc";
+      document.getElementById("recSearch").value = "";
+      renderCalendar("care");
+      renderRecords();
+    }
+
+    function resetTodoFilters() {
+      calState.todo.selectedDate = "";
+      document.getElementById("todoFilterStart").value = "";
+      document.getElementById("todoFilterEnd").value = "";
+      document.getElementById("todoFilterStatus").value = "ALL";
+      document.getElementById("todoSort").value = "desc";
+      renderCalendar("todo");
+      renderTodos();
+    }
+
+    function resetExpenseFilters() {
+      calState.expense.selectedDate = "";
+      document.getElementById("expFilterStart").value = "";
+      document.getElementById("expFilterEnd").value = "";
+      document.getElementById("expFilterPayer").value = "ALL";
+      document.getElementById("expSort").value = "date_desc";
+      renderCalendar("expense");
+      renderExpenses();
     }
 
     function renderOperators() {
@@ -1041,8 +1465,7 @@
         container.appendChild(wrap);
       });
 
-      const delModeBtn = document.getElementById("toggleDeleteOpBtn");
-      delModeBtn.textContent = state.deleteOperatorMode ? "✅ 完成刪減操作人" : "✂️ 快速刪減操作人";
+      document.getElementById("toggleDeleteOpBtn").textContent = state.deleteOperatorMode ? "✅ 完成刪減操作人" : "✂️ 快速刪減操作人";
     }
 
     function toggleDeleteOperatorMode() {
@@ -1130,10 +1553,7 @@
       items.forEach((name) => {
         const row = document.createElement("div");
         row.className = "manage-row";
-
-        const span = document.createElement("span");
-        span.textContent = name;
-        row.appendChild(span);
+        row.innerHTML = `<span>${escapeHtml(name)}</span>`;
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -1160,7 +1580,6 @@
           }
           renderManageList();
         };
-
         row.appendChild(delBtn);
         listEl.appendChild(row);
       });
@@ -1228,6 +1647,8 @@
 
       state.records.unshift(record);
       saveLocalCache();
+      renderCalendar("care");
+      renderCalendar("todo");
       renderTodos();
       renderRecords();
       postToCloud({ action: "addRecord", data: record });
@@ -1241,45 +1662,79 @@
     function toggleTodoDone(id, done) {
       const target = state.records.find((r) => String(r.id) === String(id));
       if (!target) return;
-      target.todoDone = done;
+      target.todoDone = toBool(done);
       saveLocalCache();
+      renderCalendar("care");
+      renderCalendar("todo");
       renderTodos();
       renderRecords();
-      postToCloud({ action: "toggleTodo", id, todoDone: done });
+      postToCloud({ action: "toggleTodo", id, todoDone: target.todoDone });
     }
 
     function deleteRecord(id) {
       if (!confirm("確定要刪除這筆病情紀錄嗎？")) return;
       state.records = state.records.filter((r) => String(r.id) !== String(id));
       saveLocalCache();
+      renderCalendar("care");
+      renderCalendar("todo");
       renderTodos();
       renderRecords();
       postToCloud({ action: "deleteRecord", id });
     }
 
     function renderTodos() {
-      const list = document.getElementById("pendingTodoList");
-      const pending = state.records.filter((r) => r.isTodo && !r.todoDone);
+      const pendingCount = state.records.filter((r) => toBool(r.isTodo) && !toBool(r.todoDone)).length;
+      document.getElementById("todoBadgeCount").textContent = pendingCount;
 
-      if (!pending.length) {
-        list.innerHTML = `<div class="empty-msg">目前沒有未完成的待追蹤事項</div>`;
+      const list = document.getElementById("todoList");
+      const start = document.getElementById("todoFilterStart").value;
+      const end = document.getElementById("todoFilterEnd").value;
+      const statusFilter = document.getElementById("todoFilterStatus").value;
+      const sortOrder = document.getElementById("todoSort").value;
+      const selDate = calState.todo.selectedDate;
+
+      const filtered = state.records
+        .filter((r) => {
+          if (!toBool(r.isTodo)) return false;
+          const isDone = toBool(r.todoDone);
+          const d = formatDateDisplay(r.date);
+          if (selDate && d !== selDate) return false;
+          if (!selDate && start && d < start) return false;
+          if (!selDate && end && d > end) return false;
+          if (statusFilter === "PENDING" && isDone) return false;
+          if (statusFilter === "DONE" && !isDone) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const ka = `${formatDateDisplay(a.date)} ${formatTimeDisplay(a.time)}`;
+          const kb = `${formatDateDisplay(b.date)} ${formatTimeDisplay(b.time)}`;
+          return sortOrder === "asc" ? ka.localeCompare(kb) : kb.localeCompare(ka);
+        });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-msg">查無符合條件的待辦事項</div>`;
         return;
       }
 
       list.innerHTML = "";
-      pending.forEach((item) => {
+      filtered.forEach((item) => {
+        const isDone = toBool(item.todoDone);
         const div = document.createElement("div");
-        div.className = "todo-item";
+        div.className = "todo-item " + (isDone ? "done" : "pending");
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
-        cb.checked = false;
-        cb.onchange = () => toggleTodoDone(item.id, true);
+        cb.checked = isDone;
+        cb.onchange = () => toggleTodoDone(item.id, cb.checked);
 
         const dateStr = formatDateDisplay(item.date);
         const timeStr = formatTimeDisplay(item.time);
         const textWrap = document.createElement("div");
-        textWrap.innerHTML = `<div><strong>${escapeHtml(item.todoText || item.desc)}</strong></div><div style="font-size:16px;color:#526071;">${escapeHtml(dateStr)} ${escapeHtml(timeStr)}・記錄人：${escapeHtml(item.operator)}</div>`;
+        textWrap.style.flex = "1";
+        textWrap.innerHTML = `
+          <div style="font-weight:800;${isDone ? "text-decoration:line-through;color:#526071;" : ""}">${escapeHtml(item.todoText || item.desc)}</div>
+          <div style="font-size:15px;color:#526071;margin-top:4px;">${escapeHtml(dateStr)} ${escapeHtml(timeStr)}・${escapeHtml(item.type)}・記錄人：${escapeHtml(item.operator)}</div>
+        `;
 
         div.appendChild(cb);
         div.appendChild(textWrap);
@@ -1289,17 +1744,31 @@
 
     function renderRecords() {
       const list = document.getElementById("recordList");
+      const start = document.getElementById("recFilterStart").value;
+      const end = document.getElementById("recFilterEnd").value;
       const filterType = document.getElementById("recFilterType").value;
+      const sortOrder = document.getElementById("recSort").value;
       const keyword = document.getElementById("recSearch").value.trim().toLowerCase();
+      const selDate = calState.care.selectedDate;
 
-      const filtered = state.records.filter((r) => {
-        const matchType = filterType === "ALL" || r.type === filterType;
-        const matchKw = !keyword ||
-          String(r.desc || "").toLowerCase().includes(keyword) ||
-          String(r.todoText || "").toLowerCase().includes(keyword) ||
-          String(r.operator || "").toLowerCase().includes(keyword);
-        return matchType && matchKw;
-      });
+      const filtered = state.records
+        .filter((r) => {
+          const d = formatDateDisplay(r.date);
+          if (selDate && d !== selDate) return false;
+          if (!selDate && start && d < start) return false;
+          if (!selDate && end && d > end) return false;
+          if (filterType !== "ALL" && r.type !== filterType) return false;
+          if (keyword) {
+            const hay = `${r.desc || ""} ${r.todoText || ""} ${r.operator || ""}`.toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const ka = `${formatDateDisplay(a.date)} ${formatTimeDisplay(a.time)}`;
+          const kb = `${formatDateDisplay(b.date)} ${formatTimeDisplay(b.time)}`;
+          return sortOrder === "asc" ? ka.localeCompare(kb) : kb.localeCompare(ka);
+        });
 
       if (!filtered.length) {
         list.innerHTML = `<div class="empty-msg">查無符合條件的病情紀錄</div>`;
@@ -1308,22 +1777,21 @@
 
       list.innerHTML = "";
       filtered.forEach((r) => {
+        const isTodo = toBool(r.isTodo);
+        const isDone = toBool(r.todoDone);
         const card = document.createElement("div");
         card.className = "record-card";
 
-        const todoBadge = r.isTodo
-          ? `<span class="badge" style="background:${r.todoDone ? "#e8f5e9" : "#fff3cd"};color:${r.todoDone ? "#1e7e34" : "#856404"};">${r.todoDone ? "✅ 待辦已完成" : "📌 待追蹤"}</span>`
+        const todoBadge = isTodo
+          ? `<span class="badge" style="background:${isDone ? "#e8f5e9" : "#fff3cd"};color:${isDone ? "#1e7e34" : "#856404"};">${isDone ? "✅ 待辦已完成" : "📌 待追蹤"}</span>`
           : "";
 
-        const dateStr = formatDateDisplay(r.date);
-        const timeStr = formatTimeDisplay(r.time);
-
         card.innerHTML = `
-          <div class="record-meta">${escapeHtml(dateStr)} ${escapeHtml(timeStr)}・記錄人：${escapeHtml(r.operator)}</div>
+          <div class="record-meta">${escapeHtml(formatDateDisplay(r.date))} ${escapeHtml(formatTimeDisplay(r.time))}・記錄人：${escapeHtml(r.operator)}</div>
           <div><span class="badge">${escapeHtml(r.type)}</span>${todoBadge}</div>
           <div class="record-desc">${escapeHtml(r.desc)}</div>
           <div class="record-footer">
-            <span>${r.isTodo ? "追蹤：" + escapeHtml(r.todoText || r.desc) : ""}</span>
+            <span>${isTodo ? "追蹤：" + escapeHtml(r.todoText || r.desc) : ""}</span>
             <button type="button" class="btn btn-danger-soft btn-small" onclick="deleteRecord('${r.id}')">刪除</button>
           </div>
         `;
@@ -1357,6 +1825,7 @@
       state.expenses.unshift(expense);
       saveLocalCache();
       renderDashboard();
+      renderCalendar("expense");
       renderExpenses();
       postToCloud({ action: "addExpense", data: expense });
 
@@ -1370,6 +1839,7 @@
       state.expenses = state.expenses.filter((x) => String(x.id) !== String(id));
       saveLocalCache();
       renderDashboard();
+      renderCalendar("expense");
       renderExpenses();
       postToCloud({ action: "deleteExpense", id });
     }
@@ -1445,34 +1915,49 @@
       const payerEntries = Object.entries(payerTotals).sort((a, b) => b[1] - a[1]);
       const maxPayerVal = Math.max(...payerEntries.map(([, v]) => v), 1);
 
-      if (!payerEntries.length) {
-        payerArea.innerHTML = `<div class="empty-msg">尚無付款人資料</div>`;
-      } else {
-        payerArea.innerHTML = payerEntries.map(([payer, val]) => {
-          const widthPct = Math.round((val / maxPayerVal) * 100);
-          return `
-            <div class="bar-row">
-              <div class="bar-header">
-                <span>${escapeHtml(payer)}</span>
-                <span>${formatMoney(val)}</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${val > 0 ? Math.max(widthPct, 4) : 0}%;"></div>
-              </div>
+      payerArea.innerHTML = payerEntries.map(([payer, val]) => {
+        const widthPct = Math.round((val / maxPayerVal) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-header">
+              <span>${escapeHtml(payer)}</span>
+              <span>${formatMoney(val)}</span>
             </div>
-          `;
-        }).join("");
-      }
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${val > 0 ? Math.max(widthPct, 4) : 0}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderExpenses() {
       const list = document.getElementById("expenseList");
+      const start = document.getElementById("expFilterStart").value;
+      const end = document.getElementById("expFilterEnd").value;
       const filterPayer = document.getElementById("expFilterPayer").value;
+      const sortOrder = document.getElementById("expSort").value;
+      const selDate = calState.expense.selectedDate;
 
-      const filtered = state.expenses.filter((x) => filterPayer === "ALL" || x.payer === filterPayer);
+      const filtered = state.expenses
+        .filter((x) => {
+          const d = formatDateDisplay(x.date);
+          if (selDate && d !== selDate) return false;
+          if (!selDate && start && d < start) return false;
+          if (!selDate && end && d > end) return false;
+          if (filterPayer !== "ALL" && x.payer !== filterPayer) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortOrder === "amount_desc") return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          if (sortOrder === "amount_asc") return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+          const da = formatDateDisplay(a.date);
+          const db = formatDateDisplay(b.date);
+          return sortOrder === "date_asc" ? da.localeCompare(db) : db.localeCompare(da);
+        });
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty-msg">目前沒有花費明細</div>`;
+        list.innerHTML = `<div class="empty-msg">查無符合條件的花費明細</div>`;
         return;
       }
 
@@ -1480,9 +1965,8 @@
       filtered.forEach((x) => {
         const card = document.createElement("div");
         card.className = "record-card";
-        const dateStr = formatDateDisplay(x.date);
         card.innerHTML = `
-          <div class="record-meta">${escapeHtml(dateStr)}・付款人/來源：${escapeHtml(x.payer)}・${escapeHtml(x.method)}</div>
+          <div class="record-meta">${escapeHtml(formatDateDisplay(x.date))}・付款人/來源：${escapeHtml(x.payer)}・${escapeHtml(x.method)}</div>
           <div><span class="badge">${escapeHtml(x.category)}</span><strong>${escapeHtml(x.item)}</strong></div>
           <div class="expense-amount">${formatMoney(x.amount)}</div>
           <div class="record-footer">
@@ -1523,6 +2007,9 @@
     function renderAll() {
       renderOperators();
       renderPayerSelects();
+      renderCalendar("care");
+      renderCalendar("todo");
+      renderCalendar("expense");
       renderTodos();
       renderRecords();
       renderDashboard();
