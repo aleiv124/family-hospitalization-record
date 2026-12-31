@@ -775,6 +775,67 @@
     }
   </style>
 </head>
+<!-- 編輯病情紀錄視窗 -->
+<div class="modal-backdrop" id="editRecordModal">
+  <div class="modal-panel">
+    <h2 class="modal-title">✏️ 編輯病情 / 交接紀錄</h2>
+    <form id="editRecordForm" onsubmit="handleSaveEditRecord(event)">
+      <input type="hidden" id="editRecId" />
+
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="editRecDate">日期</label>
+          <input type="date" id="editRecDate" required />
+        </div>
+        <div class="form-group">
+          <label for="editRecTime">時間</label>
+          <input type="time" id="editRecTime" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="editRecType">紀錄類型</label>
+        <select id="editRecType">
+          <option value="醫師查房">醫師查房</option>
+          <option value="症狀變化">症狀變化</option>
+          <option value="檢查檢驗">檢查檢驗</option>
+          <option value="用藥處置">用藥處置</option>
+          <option value="照護日常">照護日常</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="editRecOperator">記錄人</label>
+        <select id="editRecOperator"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="editRecDesc">病情描述 / 交接重點</label>
+        <textarea id="editRecDesc" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-line">
+          <input type="checkbox" id="editRecIsTodo" onchange="toggleEditTodoInput()" />
+          <span>列為「待辦事項」</span>
+        </label>
+        <input type="text" id="editRecTodoText" class="hidden" placeholder="待辦事項內容（未填則帶入病情描述）" />
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-line">
+          <input type="checkbox" id="editRecTodoDone" />
+          <span>待辦事項已完成</span>
+        </label>
+      </div>
+
+      <div class="toolbar-row">
+        <button type="submit" class="btn btn-primary btn-full">儲存修改</button>
+        <button type="button" class="btn btn-secondary btn-full" onclick="closeEditRecordModal()">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
 <body>
   <div class="app-container">
     <!-- 頂部標題與同步狀態 -->
@@ -1684,7 +1745,82 @@
       renderRecords();
       postToCloud({ action: "deleteRecord", id });
     }
-
+    function openEditRecordModal(id) {
+      const target = state.records.find((r) => String(r.id) === String(id));
+      if (!target) return;
+    
+      const opSelect = document.getElementById("editRecOperator");
+      const ops = state.operators.includes(target.operator)
+        ? state.operators
+        : [target.operator, ...state.operators].filter(Boolean);
+      opSelect.innerHTML = ops
+        .map((op) => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`)
+        .join("");
+    
+      const isTodo = toBool(target.isTodo);
+      const isDone = toBool(target.todoDone);
+    
+      document.getElementById("editRecId").value = target.id;
+      document.getElementById("editRecDate").value = formatDateDisplay(target.date);
+      document.getElementById("editRecTime").value = formatTimeDisplay(target.time);
+      document.getElementById("editRecType").value = target.type || "醫師查房";
+      opSelect.value = target.operator || state.currentOperator;
+      document.getElementById("editRecDesc").value = target.desc || "";
+      document.getElementById("editRecIsTodo").checked = isTodo;
+      document.getElementById("editRecTodoText").value = target.todoText || "";
+      document.getElementById("editRecTodoText").classList.toggle("hidden", !isTodo);
+      document.getElementById("editRecTodoDone").checked = isDone;
+      document.getElementById("editRecTodoDone").disabled = !isTodo;
+    
+      document.getElementById("editRecordModal").classList.add("open");
+    }
+    
+    function toggleEditTodoInput() {
+      const checked = document.getElementById("editRecIsTodo").checked;
+      document.getElementById("editRecTodoText").classList.toggle("hidden", !checked);
+      const doneCb = document.getElementById("editRecTodoDone");
+      doneCb.disabled = !checked;
+      if (!checked) doneCb.checked = false;
+    }
+    
+    function closeEditRecordModal() {
+      document.getElementById("editRecordModal").classList.remove("open");
+    }
+    
+    function handleSaveEditRecord(e) {
+      e.preventDefault();
+      const id = document.getElementById("editRecId").value;
+      const idx = state.records.findIndex((r) => String(r.id) === String(id));
+      if (idx === -1) return;
+    
+      const isTodo = document.getElementById("editRecIsTodo").checked;
+      const desc = document.getElementById("editRecDesc").value.trim();
+      const todoTextInput = document.getElementById("editRecTodoText").value.trim();
+      const todoDone = isTodo ? document.getElementById("editRecTodoDone").checked : false;
+    
+      const updated = {
+        ...state.records[idx],
+        date: document.getElementById("editRecDate").value,
+        time: document.getElementById("editRecTime").value,
+        type: document.getElementById("editRecType").value,
+        operator: document.getElementById("editRecOperator").value,
+        desc,
+        isTodo,
+        todoText: isTodo ? (todoTextInput || desc) : "",
+        todoDone
+      };
+    
+      state.records[idx] = updated;
+      saveLocalCache();
+      closeEditRecordModal();
+    
+      renderCalendar("care");
+      renderCalendar("todo");
+      renderTodos();
+      renderRecords();
+    
+      postToCloud({ action: "updateRecord", data: updated });
+    }
     function renderTodos() {
       const pendingCount = state.records.filter((r) => toBool(r.isTodo) && !toBool(r.todoDone)).length;
       document.getElementById("todoBadgeCount").textContent = pendingCount;
@@ -1753,7 +1889,7 @@
       const sortOrder = document.getElementById("recSort").value;
       const keyword = document.getElementById("recSearch").value.trim().toLowerCase();
       const selDate = calState.care.selectedDate;
-
+    
       const filtered = state.records
         .filter((r) => {
           const d = formatDateDisplay(r.date);
@@ -1772,30 +1908,33 @@
           const kb = `${formatDateDisplay(b.date)} ${formatTimeDisplay(b.time)}`;
           return sortOrder === "asc" ? ka.localeCompare(kb) : kb.localeCompare(ka);
         });
-
+    
       if (!filtered.length) {
         list.innerHTML = `<div class="empty-msg">查無符合條件的病情紀錄</div>`;
         return;
       }
-
+    
       list.innerHTML = "";
       filtered.forEach((r) => {
         const isTodo = toBool(r.isTodo);
         const isDone = toBool(r.todoDone);
         const card = document.createElement("div");
         card.className = "record-card";
-
+    
         const todoBadge = isTodo
           ? `<span class="badge" style="background:${isDone ? "#e8f5e9" : "#fff3cd"};color:${isDone ? "#1e7e34" : "#856404"};">${isDone ? "✅ 待辦已完成" : "📌 待追蹤"}</span>`
           : "";
-
+    
         card.innerHTML = `
           <div class="record-meta">${escapeHtml(formatDateDisplay(r.date))} ${escapeHtml(formatTimeDisplay(r.time))}・記錄人：${escapeHtml(r.operator)}</div>
           <div><span class="badge">${escapeHtml(r.type)}</span>${todoBadge}</div>
           <div class="record-desc">${escapeHtml(r.desc)}</div>
           <div class="record-footer">
             <span>${isTodo ? "追蹤：" + escapeHtml(r.todoText || r.desc) : ""}</span>
-            <button type="button" class="btn btn-danger-soft btn-small" onclick="deleteRecord('${r.id}')">刪除</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-small" onclick="openEditRecordModal('${r.id}')">編輯</button>
+              <button type="button" class="btn btn-danger-soft btn-small" onclick="deleteRecord('${r.id}')">刪除</button>
+            </div>
           </div>
         `;
         list.appendChild(card);
